@@ -5,8 +5,7 @@ For PHP 8.1 or newer.
 ## Install
 
 ```bash
-composer config repositories.parinfinity vcs https://github.com/par-infinity/parinfinity-php
-composer require parinfinity/sdk:dev-main
+composer require parinfinity/sdk
 ```
 
 ## Use
