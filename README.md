@@ -2,6 +2,8 @@
 
 For PHP 8.1 or newer.
 
+[SDK page](https://par-infinity.com/developers/sdks/) | [API reference](https://par-infinity.com/developers/api/)
+
 ## Install
 
 ```bash

@@ -2,7 +2,11 @@
     "name": "parinfinity/sdk",
     "description": "PHP SDK for the PAR Infinity CPaaS API",
     "type": "library",
-    "homepage": "https://par-infinity.com",
+    "homepage": "https://par-infinity.com/developers/sdks/",
+    "support": {
+        "docs": "https://par-infinity.com/developers/api/",
+        "source": "https://github.com/par-infinity/parinfinity-php"
+    },
     "license": "MIT",
     "keywords": ["sms", "voice", "whatsapp", "cpaas"],
     "require": {
