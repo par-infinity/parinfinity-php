@@ -1,0 +1,18 @@
+# Handwritten or not needed: the generator leaves these alone
+README.md
+git_push.sh
+.travis.yml
+.gitlab-ci.yml
+.github/**
+composer.json
+phpunit.xml.dist
+.php-cs-fixer.dist.php
+lib/Client.php
+lib/Webhooks.php
+lib/ConnectionFailed.php
+lib/ResultUnknown.php
+lib/InvalidSignature.php
+test/**
+tests/**
+.gitignore
+LICENSE
