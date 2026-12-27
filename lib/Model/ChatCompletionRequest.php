@@ -60,6 +60,7 @@ class ChatCompletionRequest implements ModelInterface, ArrayAccess, \JsonSeriali
         'model' => 'string',
         'messages' => '\ParInfinity\Model\ChatMessage[]',
         'max_output_tokens' => 'int',
+        'stream' => 'bool',
         'extra_args' => '\ParInfinity\Model\ChatExtraArgs'
     ];
 
@@ -74,6 +75,7 @@ class ChatCompletionRequest implements ModelInterface, ArrayAccess, \JsonSeriali
         'model' => null,
         'messages' => null,
         'max_output_tokens' => null,
+        'stream' => null,
         'extra_args' => null
     ];
 
@@ -86,6 +88,7 @@ class ChatCompletionRequest implements ModelInterface, ArrayAccess, \JsonSeriali
         'model' => false,
         'messages' => false,
         'max_output_tokens' => false,
+        'stream' => false,
         'extra_args' => false
     ];
 
@@ -178,6 +181,7 @@ class ChatCompletionRequest implements ModelInterface, ArrayAccess, \JsonSeriali
         'model' => 'model',
         'messages' => 'messages',
         'max_output_tokens' => 'max_output_tokens',
+        'stream' => 'stream',
         'extra_args' => 'extra_args'
     ];
 
@@ -190,6 +194,7 @@ class ChatCompletionRequest implements ModelInterface, ArrayAccess, \JsonSeriali
         'model' => 'setModel',
         'messages' => 'setMessages',
         'max_output_tokens' => 'setMaxOutputTokens',
+        'stream' => 'setStream',
         'extra_args' => 'setExtraArgs'
     ];
 
@@ -202,6 +207,7 @@ class ChatCompletionRequest implements ModelInterface, ArrayAccess, \JsonSeriali
         'model' => 'getModel',
         'messages' => 'getMessages',
         'max_output_tokens' => 'getMaxOutputTokens',
+        'stream' => 'getStream',
         'extra_args' => 'getExtraArgs'
     ];
 
@@ -265,6 +271,7 @@ class ChatCompletionRequest implements ModelInterface, ArrayAccess, \JsonSeriali
         $this->setIfExists('model', $data ?? [], null);
         $this->setIfExists('messages', $data ?? [], null);
         $this->setIfExists('max_output_tokens', $data ?? [], null);
+        $this->setIfExists('stream', $data ?? [], false);
         $this->setIfExists('extra_args', $data ?? [], null);
     }
 
@@ -415,6 +422,33 @@ class ChatCompletionRequest implements ModelInterface, ArrayAccess, \JsonSeriali
         }
 
         $this->container['max_output_tokens'] = $max_output_tokens;
+
+        return $this;
+    }
+
+    /**
+     * Gets stream
+     *
+     * @return bool|null
+     */
+    public function getStream()
+    {
+        return $this->container['stream'];
+    }
+
+    /**
+     * Sets stream
+     *
+     * @param bool|null $stream `true`: the answer comes in parts, as server-sent events.
+     *
+     * @return self
+     */
+    public function setStream($stream)
+    {
+        if (is_null($stream)) {
+            throw new \InvalidArgumentException('non-nullable stream cannot be null');
+        }
+        $this->container['stream'] = $stream;
 
         return $this;
     }

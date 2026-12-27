@@ -29,6 +29,7 @@ class Client
     public readonly Api\VoiceApi $voice;
     public readonly Api\EmailApi $email;
     public readonly Api\WhatsAppApi $whatsapp;
+    public readonly Api\RCSApi $rcs;
     public readonly Api\MediaApi $media;
     public readonly Api\FlowApi $flow;
     public readonly Api\AIApi $ai;
@@ -58,7 +59,7 @@ class Client
         $config = (new Configuration())
             ->setHost(rtrim($host, '/'))
             ->setApiKey('Authorization', $this->key)
-            ->setUserAgent('parinfinity-php/0.1.1');
+            ->setUserAgent('parinfinity-php/0.2.0');
         $stack = HandlerStack::create();
         $stack->push(fn (callable $next) => fn (RequestInterface $r, array $o) => $this->handle($next, $r, $o), 'parinfinity');
         $http = new \GuzzleHttp\Client([
@@ -73,6 +74,7 @@ class Client
         $this->voice = new Api\VoiceApi($http, $config);
         $this->email = new Api\EmailApi($http, $config);
         $this->whatsapp = new Api\WhatsAppApi($http, $config);
+        $this->rcs = new Api\RCSApi($http, $config);
         $this->media = new Api\MediaApi($http, $config);
         $this->flow = new Api\FlowApi($http, $config);
         $this->ai = new Api\AIApi($http, $config);

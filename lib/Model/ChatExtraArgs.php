@@ -35,7 +35,7 @@ use \ParInfinity\ObjectSerializer;
  * ChatExtraArgs Class Doc Comment
  *
  * @category Class
- * @description Optional model settings. No other names are accepted.
+ * @description Optional model settings. They can also be given next to &#x60;model&#x60;, without &#x60;extra_args&#x60;. No other names are accepted.
  * @package  ParInfinity
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech

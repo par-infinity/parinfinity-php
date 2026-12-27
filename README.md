@@ -23,7 +23,7 @@ echo $sent->getOriginationMessageId(); // a list for messages over 159 character
 $orders = $client->numbers->inboundOrders(1, 50)->getData();
 ```
 
-Areas: `sms`, `account`, `numbers`, `voice`, `email`, `whatsapp`, `media`, `flow`, `ai`.
+Areas: `sms`, `account`, `numbers`, `voice`, `email`, `whatsapp`, `rcs`, `media`, `flow`, `ai`.
 
 Errors: `ApiException` (`getCode()`, `getResponseBody()`), `ConnectionFailed`, `ResultUnknown`, `InvalidSignature`.
 
@@ -39,6 +39,16 @@ Webhooks: `Webhooks::verify($secret, getallheaders(), file_get_contents('php://i
 - Keep the API key on your server, never in an app or web page.
 
 `bind_name` / `bindName` is the name of your SMS account in the portal. Every method is described in [docs](docs).
+
+## AI
+
+- Do not set `stream`, and do not use the plain text format for transcriptions: the SDK reads JSON answers only. The call raises an error after the API did the work, so it can be charged. To stream, use a library made for OpenAI with the base URL `https://api.par-infinity.com/api/v1/ai/openai`.
+- An answer can take longer than the usual 30 seconds: set `timeout` when you make the client.
+
+## Changed in 0.2.0
+
+- New: RCS messages, and the AI endpoints in the OpenAI format.
+- `createTranscription` and `createChatCompletion` take the idempotency key after the other required values, because it is optional now. **Change your calls.**
 
 ## License
 

@@ -58,7 +58,7 @@ class ChatMessage implements ModelInterface, ArrayAccess, \JsonSerializable
      */
     protected static $openAPITypes = [
         'role' => 'string',
-        'content' => 'string',
+        'content' => 'mixed',
         'tool_calls' => 'array<string,mixed>[]',
         'tool_call_id' => 'string'
     ];
@@ -383,7 +383,7 @@ class ChatMessage implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets content
      *
-     * @return string|null
+     * @return mixed|null
      */
     public function getContent()
     {
@@ -393,7 +393,7 @@ class ChatMessage implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets content
      *
-     * @param string|null $content Text. May be null only for an `assistant` message with `tool_calls`.
+     * @param mixed|null $content Text, or a list of parts (text and, for some models, images). May be null only for an `assistant` message with `tool_calls`.
      *
      * @return self
      */

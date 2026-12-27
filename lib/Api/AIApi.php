@@ -77,10 +77,22 @@ class AIApi
         'createChatCompletion' => [
             'application/json',
         ],
+        'createOpenAIChatCompletion' => [
+            'application/json',
+        ],
+        'createOpenAITranscription' => [
+            'multipart/form-data',
+        ],
         'createTranscription' => [
             'multipart/form-data',
         ],
+        'getAIModel' => [
+            'application/json',
+        ],
         'getAIRequest' => [
+            'application/json',
+        ],
+        'listAIModels' => [
             'application/json',
         ],
     ];
@@ -136,17 +148,17 @@ class AIApi
      *
      * Chat completion
      *
-     * @param  string $idempotency_key 8 to 128 characters, different for each new request. (required)
      * @param  \ParInfinity\Model\ChatCompletionRequest $chat_completion_request chat_completion_request (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createChatCompletion'] to see the possible values for this operation
      *
      * @throws \ParInfinity\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
-     * @return \ParInfinity\Model\AIRequest|\ParInfinity\Model\AIRequest|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIRequest|\ParInfinity\Model\AIErrorResponse
+     * @return \ParInfinity\Model\AIRequest|\ParInfinity\Model\AIRequest|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIRequest|\ParInfinity\Model\AIErrorResponse
      */
-    public function createChatCompletion($idempotency_key, $chat_completion_request, string $contentType = self::contentTypes['createChatCompletion'][0])
+    public function createChatCompletion($chat_completion_request, $idempotency_key = null, string $contentType = self::contentTypes['createChatCompletion'][0])
     {
-        list($response) = $this->createChatCompletionWithHttpInfo($idempotency_key, $chat_completion_request, $contentType);
+        list($response) = $this->createChatCompletionWithHttpInfo($chat_completion_request, $idempotency_key, $contentType);
         return $response;
     }
 
@@ -155,17 +167,17 @@ class AIApi
      *
      * Chat completion
      *
-     * @param  string $idempotency_key 8 to 128 characters, different for each new request. (required)
      * @param  \ParInfinity\Model\ChatCompletionRequest $chat_completion_request (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createChatCompletion'] to see the possible values for this operation
      *
      * @throws \ParInfinity\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
-     * @return array of \ParInfinity\Model\AIRequest|\ParInfinity\Model\AIRequest|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIRequest|\ParInfinity\Model\AIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     * @return array of \ParInfinity\Model\AIRequest|\ParInfinity\Model\AIRequest|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIRequest|\ParInfinity\Model\AIErrorResponse, HTTP status code, HTTP response headers (array of strings)
      */
-    public function createChatCompletionWithHttpInfo($idempotency_key, $chat_completion_request, string $contentType = self::contentTypes['createChatCompletion'][0])
+    public function createChatCompletionWithHttpInfo($chat_completion_request, $idempotency_key = null, string $contentType = self::contentTypes['createChatCompletion'][0])
     {
-        $request = $this->createChatCompletionRequest($idempotency_key, $chat_completion_request, $contentType);
+        $request = $this->createChatCompletionRequest($chat_completion_request, $idempotency_key, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -253,12 +265,6 @@ class AIApi
                         $response,
                     );
                 case 429:
-                    return $this->handleResponseWithDataType(
-                        '\ParInfinity\Model\AIErrorResponse',
-                        $request,
-                        $response,
-                    );
-                case 501:
                     return $this->handleResponseWithDataType(
                         '\ParInfinity\Model\AIErrorResponse',
                         $request,
@@ -388,14 +394,6 @@ class AIApi
                     );
                     $e->setResponseObject($data);
                     throw $e;
-                case 501:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\ParInfinity\Model\AIErrorResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
                 case 502:
                     $data = ObjectSerializer::deserialize(
                         $e->getResponseBody(),
@@ -424,16 +422,16 @@ class AIApi
      *
      * Chat completion
      *
-     * @param  string $idempotency_key 8 to 128 characters, different for each new request. (required)
      * @param  \ParInfinity\Model\ChatCompletionRequest $chat_completion_request (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createChatCompletion'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function createChatCompletionAsync($idempotency_key, $chat_completion_request, string $contentType = self::contentTypes['createChatCompletion'][0])
+    public function createChatCompletionAsync($chat_completion_request, $idempotency_key = null, string $contentType = self::contentTypes['createChatCompletion'][0])
     {
-        return $this->createChatCompletionAsyncWithHttpInfo($idempotency_key, $chat_completion_request, $contentType)
+        return $this->createChatCompletionAsyncWithHttpInfo($chat_completion_request, $idempotency_key, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -446,17 +444,17 @@ class AIApi
      *
      * Chat completion
      *
-     * @param  string $idempotency_key 8 to 128 characters, different for each new request. (required)
      * @param  \ParInfinity\Model\ChatCompletionRequest $chat_completion_request (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createChatCompletion'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function createChatCompletionAsyncWithHttpInfo($idempotency_key, $chat_completion_request, string $contentType = self::contentTypes['createChatCompletion'][0])
+    public function createChatCompletionAsyncWithHttpInfo($chat_completion_request, $idempotency_key = null, string $contentType = self::contentTypes['createChatCompletion'][0])
     {
         $returnType = '\ParInfinity\Model\AIRequest';
-        $request = $this->createChatCompletionRequest($idempotency_key, $chat_completion_request, $contentType);
+        $request = $this->createChatCompletionRequest($chat_completion_request, $idempotency_key, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -505,29 +503,16 @@ class AIApi
     /**
      * Create request for operation 'createChatCompletion'
      *
-     * @param  string $idempotency_key 8 to 128 characters, different for each new request. (required)
      * @param  \ParInfinity\Model\ChatCompletionRequest $chat_completion_request (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createChatCompletion'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function createChatCompletionRequest($idempotency_key, $chat_completion_request, string $contentType = self::contentTypes['createChatCompletion'][0])
+    public function createChatCompletionRequest($chat_completion_request, $idempotency_key = null, string $contentType = self::contentTypes['createChatCompletion'][0])
     {
 
-        // verify the required parameter 'idempotency_key' is set
-        if ($idempotency_key === null || (is_array($idempotency_key) && count($idempotency_key) === 0)) {
-            throw new \InvalidArgumentException(
-                'Missing the required parameter $idempotency_key when calling createChatCompletion'
-            );
-        }
-        if (strlen($idempotency_key) > 128) {
-            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling AIApi.createChatCompletion, must be smaller than or equal to 128.');
-        }
-        if (strlen($idempotency_key) < 8) {
-            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling AIApi.createChatCompletion, must be bigger than or equal to 8.');
-        }
-        
         // verify the required parameter 'chat_completion_request' is set
         if ($chat_completion_request === null || (is_array($chat_completion_request) && count($chat_completion_request) === 0)) {
             throw new \InvalidArgumentException(
@@ -535,6 +520,13 @@ class AIApi
             );
         }
 
+        if ($idempotency_key !== null && strlen($idempotency_key) > 128) {
+            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling AIApi.createChatCompletion, must be smaller than or equal to 128.');
+        }
+        if ($idempotency_key !== null && strlen($idempotency_key) < 8) {
+            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling AIApi.createChatCompletion, must be bigger than or equal to 8.');
+        }
+        
 
         $resourcePath = '/ai/chat/completions/';
         $formParams = [];
@@ -627,13 +619,975 @@ class AIApi
     }
 
     /**
+     * Operation createOpenAIChatCompletion
+     *
+     * Chat completion (OpenAI format)
+     *
+     * @param  \ParInfinity\Model\OpenAIChatRequest $open_ai_chat_request open_ai_chat_request (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createOpenAIChatCompletion'] to see the possible values for this operation
+     *
+     * @throws \ParInfinity\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return \ParInfinity\Model\OpenAIChatResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse
+     */
+    public function createOpenAIChatCompletion($open_ai_chat_request, $idempotency_key = null, string $contentType = self::contentTypes['createOpenAIChatCompletion'][0])
+    {
+        list($response) = $this->createOpenAIChatCompletionWithHttpInfo($open_ai_chat_request, $idempotency_key, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation createOpenAIChatCompletionWithHttpInfo
+     *
+     * Chat completion (OpenAI format)
+     *
+     * @param  \ParInfinity\Model\OpenAIChatRequest $open_ai_chat_request (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createOpenAIChatCompletion'] to see the possible values for this operation
+     *
+     * @throws \ParInfinity\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return array of \ParInfinity\Model\OpenAIChatResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function createOpenAIChatCompletionWithHttpInfo($open_ai_chat_request, $idempotency_key = null, string $contentType = self::contentTypes['createOpenAIChatCompletion'][0])
+    {
+        $request = $this->createOpenAIChatCompletionRequest($open_ai_chat_request, $idempotency_key, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                $eResponse = $this->getExceptionResponse($e);
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $eResponse ? $eResponse->getHeaders() : null,
+                    $eResponse ? (string) $eResponse->getBody() : null
+                );
+            } catch (NetworkExceptionInterface $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIChatResponse',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 402:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 405:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 413:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 415:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 503:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\ParInfinity\Model\OpenAIChatResponse',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIChatResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 402:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 405:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 413:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 415:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 503:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation createOpenAIChatCompletionAsync
+     *
+     * Chat completion (OpenAI format)
+     *
+     * @param  \ParInfinity\Model\OpenAIChatRequest $open_ai_chat_request (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createOpenAIChatCompletion'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function createOpenAIChatCompletionAsync($open_ai_chat_request, $idempotency_key = null, string $contentType = self::contentTypes['createOpenAIChatCompletion'][0])
+    {
+        return $this->createOpenAIChatCompletionAsyncWithHttpInfo($open_ai_chat_request, $idempotency_key, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation createOpenAIChatCompletionAsyncWithHttpInfo
+     *
+     * Chat completion (OpenAI format)
+     *
+     * @param  \ParInfinity\Model\OpenAIChatRequest $open_ai_chat_request (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createOpenAIChatCompletion'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function createOpenAIChatCompletionAsyncWithHttpInfo($open_ai_chat_request, $idempotency_key = null, string $contentType = self::contentTypes['createOpenAIChatCompletion'][0])
+    {
+        $returnType = '\ParInfinity\Model\OpenAIChatResponse';
+        $request = $this->createOpenAIChatCompletionRequest($open_ai_chat_request, $idempotency_key, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if ($returnType === '\SplFileObject') {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $this->getExceptionResponse($exception);
+                    if ($response === null) {
+                        throw new ApiException(
+                            "[{$exception->getCode()}] {$exception->getMessage()}",
+                            (int) $exception->getCode(),
+                            null,
+                            null
+                        );
+                    }
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'createOpenAIChatCompletion'
+     *
+     * @param  \ParInfinity\Model\OpenAIChatRequest $open_ai_chat_request (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createOpenAIChatCompletion'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function createOpenAIChatCompletionRequest($open_ai_chat_request, $idempotency_key = null, string $contentType = self::contentTypes['createOpenAIChatCompletion'][0])
+    {
+
+        // verify the required parameter 'open_ai_chat_request' is set
+        if ($open_ai_chat_request === null || (is_array($open_ai_chat_request) && count($open_ai_chat_request) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter $open_ai_chat_request when calling createOpenAIChatCompletion'
+            );
+        }
+
+        if ($idempotency_key !== null && strlen($idempotency_key) > 128) {
+            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling AIApi.createOpenAIChatCompletion, must be smaller than or equal to 128.');
+        }
+        if ($idempotency_key !== null && strlen($idempotency_key) < 8) {
+            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling AIApi.createOpenAIChatCompletion, must be bigger than or equal to 8.');
+        }
+        
+
+        $resourcePath = '/ai/openai/chat/completions/';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+
+        // header params
+        if ($idempotency_key !== null) {
+            $headerParams['Idempotency-Key'] = ObjectSerializer::toHeaderValue($idempotency_key);
+        }
+
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', 'text/event-stream', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (isset($open_ai_chat_request)) {
+            if (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the body
+                try {
+                    $httpBody = json_encode(ObjectSerializer::sanitizeForSerialization($open_ai_chat_request), JSON_THROW_ON_ERROR);
+                } catch (\JsonException $e) {
+                    throw new \InvalidArgumentException('json_encode error: ' . $e->getMessage(), 0, $e);
+                }
+            } else {
+                $httpBody = $open_ai_chat_request;
+            }
+        } elseif (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                try {
+                    $httpBody = json_encode($formParams, JSON_THROW_ON_ERROR);
+                } catch (\JsonException $e) {
+                    throw new \InvalidArgumentException('json_encode error: ' . $e->getMessage(), 0, $e);
+                }
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('Authorization');
+        if ($apiKey !== null) {
+            $headers['Authorization'] = $apiKey;
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        // support (constant) query string in the path, e.g. "/index.php?action=list"
+        $querySeparator = str_contains($resourcePath, '?') ? '&' : '?';
+        return new Request(
+            'POST',
+            $operationHost . $resourcePath . ($query ? $querySeparator . $query : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation createOpenAITranscription
+     *
+     * Transcribe audio (OpenAI format)
+     *
+     * @param  \SplFileObject $file The audio file. Size and length are limited by your account. (required)
+     * @param  string $model model (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+     * @param  string|null $language language (optional)
+     * @param  string|null $prompt prompt (optional)
+     * @param  float|null $temperature temperature (optional)
+     * @param  string|null $response_format response_format (optional, default to 'json')
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createOpenAITranscription'] to see the possible values for this operation
+     *
+     * @throws \ParInfinity\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return \ParInfinity\Model\OpenAITranscription|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse
+     */
+    public function createOpenAITranscription($file, $model, $idempotency_key = null, $language = null, $prompt = null, $temperature = null, $response_format = 'json', string $contentType = self::contentTypes['createOpenAITranscription'][0])
+    {
+        list($response) = $this->createOpenAITranscriptionWithHttpInfo($file, $model, $idempotency_key, $language, $prompt, $temperature, $response_format, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation createOpenAITranscriptionWithHttpInfo
+     *
+     * Transcribe audio (OpenAI format)
+     *
+     * @param  \SplFileObject $file The audio file. Size and length are limited by your account. (required)
+     * @param  string $model (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+     * @param  string|null $language (optional)
+     * @param  string|null $prompt (optional)
+     * @param  float|null $temperature (optional)
+     * @param  string|null $response_format (optional, default to 'json')
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createOpenAITranscription'] to see the possible values for this operation
+     *
+     * @throws \ParInfinity\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return array of \ParInfinity\Model\OpenAITranscription|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function createOpenAITranscriptionWithHttpInfo($file, $model, $idempotency_key = null, $language = null, $prompt = null, $temperature = null, $response_format = 'json', string $contentType = self::contentTypes['createOpenAITranscription'][0])
+    {
+        $request = $this->createOpenAITranscriptionRequest($file, $model, $idempotency_key, $language, $prompt, $temperature, $response_format, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                $eResponse = $this->getExceptionResponse($e);
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $eResponse ? $eResponse->getHeaders() : null,
+                    $eResponse ? (string) $eResponse->getBody() : null
+                );
+            } catch (NetworkExceptionInterface $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAITranscription',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 402:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 405:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 409:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 413:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 415:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 502:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 503:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\ParInfinity\Model\OpenAITranscription',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAITranscription',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 400:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 402:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 405:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 409:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 413:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 415:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 502:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 503:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation createOpenAITranscriptionAsync
+     *
+     * Transcribe audio (OpenAI format)
+     *
+     * @param  \SplFileObject $file The audio file. Size and length are limited by your account. (required)
+     * @param  string $model (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+     * @param  string|null $language (optional)
+     * @param  string|null $prompt (optional)
+     * @param  float|null $temperature (optional)
+     * @param  string|null $response_format (optional, default to 'json')
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createOpenAITranscription'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function createOpenAITranscriptionAsync($file, $model, $idempotency_key = null, $language = null, $prompt = null, $temperature = null, $response_format = 'json', string $contentType = self::contentTypes['createOpenAITranscription'][0])
+    {
+        return $this->createOpenAITranscriptionAsyncWithHttpInfo($file, $model, $idempotency_key, $language, $prompt, $temperature, $response_format, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation createOpenAITranscriptionAsyncWithHttpInfo
+     *
+     * Transcribe audio (OpenAI format)
+     *
+     * @param  \SplFileObject $file The audio file. Size and length are limited by your account. (required)
+     * @param  string $model (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+     * @param  string|null $language (optional)
+     * @param  string|null $prompt (optional)
+     * @param  float|null $temperature (optional)
+     * @param  string|null $response_format (optional, default to 'json')
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createOpenAITranscription'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function createOpenAITranscriptionAsyncWithHttpInfo($file, $model, $idempotency_key = null, $language = null, $prompt = null, $temperature = null, $response_format = 'json', string $contentType = self::contentTypes['createOpenAITranscription'][0])
+    {
+        $returnType = '\ParInfinity\Model\OpenAITranscription';
+        $request = $this->createOpenAITranscriptionRequest($file, $model, $idempotency_key, $language, $prompt, $temperature, $response_format, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if ($returnType === '\SplFileObject') {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $this->getExceptionResponse($exception);
+                    if ($response === null) {
+                        throw new ApiException(
+                            "[{$exception->getCode()}] {$exception->getMessage()}",
+                            (int) $exception->getCode(),
+                            null,
+                            null
+                        );
+                    }
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'createOpenAITranscription'
+     *
+     * @param  \SplFileObject $file The audio file. Size and length are limited by your account. (required)
+     * @param  string $model (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
+     * @param  string|null $language (optional)
+     * @param  string|null $prompt (optional)
+     * @param  float|null $temperature (optional)
+     * @param  string|null $response_format (optional, default to 'json')
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createOpenAITranscription'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function createOpenAITranscriptionRequest($file, $model, $idempotency_key = null, $language = null, $prompt = null, $temperature = null, $response_format = 'json', string $contentType = self::contentTypes['createOpenAITranscription'][0])
+    {
+
+        // verify the required parameter 'file' is set
+        if ($file === null || (is_array($file) && count($file) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter $file when calling createOpenAITranscription'
+            );
+        }
+
+        // verify the required parameter 'model' is set
+        if ($model === null || (is_array($model) && count($model) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter $model when calling createOpenAITranscription'
+            );
+        }
+
+        if ($idempotency_key !== null && strlen($idempotency_key) > 128) {
+            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling AIApi.createOpenAITranscription, must be smaller than or equal to 128.');
+        }
+        if ($idempotency_key !== null && strlen($idempotency_key) < 8) {
+            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling AIApi.createOpenAITranscription, must be bigger than or equal to 8.');
+        }
+        
+
+
+
+
+
+        $resourcePath = '/ai/openai/audio/transcriptions/';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+
+        // header params
+        if ($idempotency_key !== null) {
+            $headerParams['Idempotency-Key'] = ObjectSerializer::toHeaderValue($idempotency_key);
+        }
+
+
+        // form params
+        $formDataProcessor = new FormDataProcessor();
+
+        $formData = $formDataProcessor->prepare([
+            'file' => $file,
+            'model' => $model,
+            'language' => $language,
+            'prompt' => $prompt,
+            'temperature' => $temperature,
+            'response_format' => $response_format,
+        ]);
+
+        $formParams = $formDataProcessor->flatten($formData);
+        $multipart = $formDataProcessor->has_file;
+
+        $multipart = true;
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', 'text/plain', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                try {
+                    $httpBody = json_encode($formParams, JSON_THROW_ON_ERROR);
+                } catch (\JsonException $e) {
+                    throw new \InvalidArgumentException('json_encode error: ' . $e->getMessage(), 0, $e);
+                }
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('Authorization');
+        if ($apiKey !== null) {
+            $headers['Authorization'] = $apiKey;
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        // support (constant) query string in the path, e.g. "/index.php?action=list"
+        $querySeparator = str_contains($resourcePath, '?') ? '&' : '?';
+        return new Request(
+            'POST',
+            $operationHost . $resourcePath . ($query ? $querySeparator . $query : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
      * Operation createTranscription
      *
      * Transcribe audio
      *
-     * @param  string $idempotency_key 8 to 128 characters, different for each new request. (required)
      * @param  \SplFileObject $file The audio file. Size and length are limited by your account. (required)
      * @param  string $model A model enabled for your account. (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
      * @param  string|null $extra_args Optional JSON text with &#x60;language&#x60;, &#x60;prompt&#x60; or &#x60;temperature&#x60;. (optional)
      * @param  string|null $async &#x60;false&#x60;: wait for the result. (optional, default to 'true')
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createTranscription'] to see the possible values for this operation
@@ -642,9 +1596,9 @@ class AIApi
      * @throws \InvalidArgumentException
      * @return \ParInfinity\Model\AIRequest|\ParInfinity\Model\AIRequest|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIRequest|\ParInfinity\Model\AIErrorResponse
      */
-    public function createTranscription($idempotency_key, $file, $model, $extra_args = null, $async = 'true', string $contentType = self::contentTypes['createTranscription'][0])
+    public function createTranscription($file, $model, $idempotency_key = null, $extra_args = null, $async = 'true', string $contentType = self::contentTypes['createTranscription'][0])
     {
-        list($response) = $this->createTranscriptionWithHttpInfo($idempotency_key, $file, $model, $extra_args, $async, $contentType);
+        list($response) = $this->createTranscriptionWithHttpInfo($file, $model, $idempotency_key, $extra_args, $async, $contentType);
         return $response;
     }
 
@@ -653,9 +1607,9 @@ class AIApi
      *
      * Transcribe audio
      *
-     * @param  string $idempotency_key 8 to 128 characters, different for each new request. (required)
      * @param  \SplFileObject $file The audio file. Size and length are limited by your account. (required)
      * @param  string $model A model enabled for your account. (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
      * @param  string|null $extra_args Optional JSON text with &#x60;language&#x60;, &#x60;prompt&#x60; or &#x60;temperature&#x60;. (optional)
      * @param  string|null $async &#x60;false&#x60;: wait for the result. (optional, default to 'true')
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createTranscription'] to see the possible values for this operation
@@ -664,9 +1618,9 @@ class AIApi
      * @throws \InvalidArgumentException
      * @return array of \ParInfinity\Model\AIRequest|\ParInfinity\Model\AIRequest|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIErrorResponse|\ParInfinity\Model\AIRequest|\ParInfinity\Model\AIErrorResponse, HTTP status code, HTTP response headers (array of strings)
      */
-    public function createTranscriptionWithHttpInfo($idempotency_key, $file, $model, $extra_args = null, $async = 'true', string $contentType = self::contentTypes['createTranscription'][0])
+    public function createTranscriptionWithHttpInfo($file, $model, $idempotency_key = null, $extra_args = null, $async = 'true', string $contentType = self::contentTypes['createTranscription'][0])
     {
-        $request = $this->createTranscriptionRequest($idempotency_key, $file, $model, $extra_args, $async, $contentType);
+        $request = $this->createTranscriptionRequest($file, $model, $idempotency_key, $extra_args, $async, $contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -911,9 +1865,9 @@ class AIApi
      *
      * Transcribe audio
      *
-     * @param  string $idempotency_key 8 to 128 characters, different for each new request. (required)
      * @param  \SplFileObject $file The audio file. Size and length are limited by your account. (required)
      * @param  string $model A model enabled for your account. (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
      * @param  string|null $extra_args Optional JSON text with &#x60;language&#x60;, &#x60;prompt&#x60; or &#x60;temperature&#x60;. (optional)
      * @param  string|null $async &#x60;false&#x60;: wait for the result. (optional, default to 'true')
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createTranscription'] to see the possible values for this operation
@@ -921,9 +1875,9 @@ class AIApi
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function createTranscriptionAsync($idempotency_key, $file, $model, $extra_args = null, $async = 'true', string $contentType = self::contentTypes['createTranscription'][0])
+    public function createTranscriptionAsync($file, $model, $idempotency_key = null, $extra_args = null, $async = 'true', string $contentType = self::contentTypes['createTranscription'][0])
     {
-        return $this->createTranscriptionAsyncWithHttpInfo($idempotency_key, $file, $model, $extra_args, $async, $contentType)
+        return $this->createTranscriptionAsyncWithHttpInfo($file, $model, $idempotency_key, $extra_args, $async, $contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -936,9 +1890,9 @@ class AIApi
      *
      * Transcribe audio
      *
-     * @param  string $idempotency_key 8 to 128 characters, different for each new request. (required)
      * @param  \SplFileObject $file The audio file. Size and length are limited by your account. (required)
      * @param  string $model A model enabled for your account. (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
      * @param  string|null $extra_args Optional JSON text with &#x60;language&#x60;, &#x60;prompt&#x60; or &#x60;temperature&#x60;. (optional)
      * @param  string|null $async &#x60;false&#x60;: wait for the result. (optional, default to 'true')
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createTranscription'] to see the possible values for this operation
@@ -946,10 +1900,10 @@ class AIApi
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function createTranscriptionAsyncWithHttpInfo($idempotency_key, $file, $model, $extra_args = null, $async = 'true', string $contentType = self::contentTypes['createTranscription'][0])
+    public function createTranscriptionAsyncWithHttpInfo($file, $model, $idempotency_key = null, $extra_args = null, $async = 'true', string $contentType = self::contentTypes['createTranscription'][0])
     {
         $returnType = '\ParInfinity\Model\AIRequest';
-        $request = $this->createTranscriptionRequest($idempotency_key, $file, $model, $extra_args, $async, $contentType);
+        $request = $this->createTranscriptionRequest($file, $model, $idempotency_key, $extra_args, $async, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -998,9 +1952,9 @@ class AIApi
     /**
      * Create request for operation 'createTranscription'
      *
-     * @param  string $idempotency_key 8 to 128 characters, different for each new request. (required)
      * @param  \SplFileObject $file The audio file. Size and length are limited by your account. (required)
      * @param  string $model A model enabled for your account. (required)
+     * @param  string|null $idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once. (optional)
      * @param  string|null $extra_args Optional JSON text with &#x60;language&#x60;, &#x60;prompt&#x60; or &#x60;temperature&#x60;. (optional)
      * @param  string|null $async &#x60;false&#x60;: wait for the result. (optional, default to 'true')
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['createTranscription'] to see the possible values for this operation
@@ -1008,22 +1962,9 @@ class AIApi
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function createTranscriptionRequest($idempotency_key, $file, $model, $extra_args = null, $async = 'true', string $contentType = self::contentTypes['createTranscription'][0])
+    public function createTranscriptionRequest($file, $model, $idempotency_key = null, $extra_args = null, $async = 'true', string $contentType = self::contentTypes['createTranscription'][0])
     {
 
-        // verify the required parameter 'idempotency_key' is set
-        if ($idempotency_key === null || (is_array($idempotency_key) && count($idempotency_key) === 0)) {
-            throw new \InvalidArgumentException(
-                'Missing the required parameter $idempotency_key when calling createTranscription'
-            );
-        }
-        if (strlen($idempotency_key) > 128) {
-            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling AIApi.createTranscription, must be smaller than or equal to 128.');
-        }
-        if (strlen($idempotency_key) < 8) {
-            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling AIApi.createTranscription, must be bigger than or equal to 8.');
-        }
-        
         // verify the required parameter 'file' is set
         if ($file === null || (is_array($file) && count($file) === 0)) {
             throw new \InvalidArgumentException(
@@ -1038,6 +1979,13 @@ class AIApi
             );
         }
 
+        if ($idempotency_key !== null && strlen($idempotency_key) > 128) {
+            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling AIApi.createTranscription, must be smaller than or equal to 128.');
+        }
+        if ($idempotency_key !== null && strlen($idempotency_key) < 8) {
+            throw new \InvalidArgumentException('invalid length for "$idempotency_key" when calling AIApi.createTranscription, must be bigger than or equal to 8.');
+        }
+        
 
 
 
@@ -1127,6 +2075,378 @@ class AIApi
         $querySeparator = str_contains($resourcePath, '?') ? '&' : '?';
         return new Request(
             'POST',
+            $operationHost . $resourcePath . ($query ? $querySeparator . $query : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation getAIModel
+     *
+     * Get a model (OpenAI format)
+     *
+     * @param  string $model_id model_id (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAIModel'] to see the possible values for this operation
+     *
+     * @throws \ParInfinity\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return \ParInfinity\Model\AIModel|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse
+     */
+    public function getAIModel($model_id, string $contentType = self::contentTypes['getAIModel'][0])
+    {
+        list($response) = $this->getAIModelWithHttpInfo($model_id, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getAIModelWithHttpInfo
+     *
+     * Get a model (OpenAI format)
+     *
+     * @param  string $model_id (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAIModel'] to see the possible values for this operation
+     *
+     * @throws \ParInfinity\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return array of \ParInfinity\Model\AIModel|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getAIModelWithHttpInfo($model_id, string $contentType = self::contentTypes['getAIModel'][0])
+    {
+        $request = $this->getAIModelRequest($model_id, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                $eResponse = $this->getExceptionResponse($e);
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $eResponse ? $eResponse->getHeaders() : null,
+                    $eResponse ? (string) $eResponse->getBody() : null
+                );
+            } catch (NetworkExceptionInterface $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\AIModel',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 404:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 405:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 503:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\ParInfinity\Model\AIModel',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\AIModel',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 404:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 405:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 503:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getAIModelAsync
+     *
+     * Get a model (OpenAI format)
+     *
+     * @param  string $model_id (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAIModel'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function getAIModelAsync($model_id, string $contentType = self::contentTypes['getAIModel'][0])
+    {
+        return $this->getAIModelAsyncWithHttpInfo($model_id, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getAIModelAsyncWithHttpInfo
+     *
+     * Get a model (OpenAI format)
+     *
+     * @param  string $model_id (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAIModel'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function getAIModelAsyncWithHttpInfo($model_id, string $contentType = self::contentTypes['getAIModel'][0])
+    {
+        $returnType = '\ParInfinity\Model\AIModel';
+        $request = $this->getAIModelRequest($model_id, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if ($returnType === '\SplFileObject') {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $this->getExceptionResponse($exception);
+                    if ($response === null) {
+                        throw new ApiException(
+                            "[{$exception->getCode()}] {$exception->getMessage()}",
+                            (int) $exception->getCode(),
+                            null,
+                            null
+                        );
+                    }
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getAIModel'
+     *
+     * @param  string $model_id (required)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getAIModel'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getAIModelRequest($model_id, string $contentType = self::contentTypes['getAIModel'][0])
+    {
+
+        // verify the required parameter 'model_id' is set
+        if ($model_id === null || (is_array($model_id) && count($model_id) === 0)) {
+            throw new \InvalidArgumentException(
+                'Missing the required parameter $model_id when calling getAIModel'
+            );
+        }
+
+
+        $resourcePath = '/ai/openai/models/{model_id}/';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+
+
+        // path params
+        if ($model_id !== null) {
+            $resourcePath = str_replace(
+                '{model_id}',
+                ObjectSerializer::toPathValue($model_id),
+                $resourcePath
+            );
+        }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                try {
+                    $httpBody = json_encode($formParams, JSON_THROW_ON_ERROR);
+                } catch (\JsonException $e) {
+                    throw new \InvalidArgumentException('json_encode error: ' . $e->getMessage(), 0, $e);
+                }
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('Authorization');
+        if ($apiKey !== null) {
+            $headers['Authorization'] = $apiKey;
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        // support (constant) query string in the path, e.g. "/index.php?action=list"
+        $querySeparator = str_contains($resourcePath, '?') ? '&' : '?';
+        return new Request(
+            'GET',
             $operationHost . $resourcePath . ($query ? $querySeparator . $query : ''),
             $headers,
             $httpBody
@@ -1467,6 +2787,344 @@ class AIApi
                 $resourcePath
             );
         }
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                try {
+                    $httpBody = json_encode($formParams, JSON_THROW_ON_ERROR);
+                } catch (\JsonException $e) {
+                    throw new \InvalidArgumentException('json_encode error: ' . $e->getMessage(), 0, $e);
+                }
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
+        }
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('Authorization');
+        if ($apiKey !== null) {
+            $headers['Authorization'] = $apiKey;
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        // support (constant) query string in the path, e.g. "/index.php?action=list"
+        $querySeparator = str_contains($resourcePath, '?') ? '&' : '?';
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? $querySeparator . $query : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation listAIModels
+     *
+     * List models (OpenAI format)
+     *
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAIModels'] to see the possible values for this operation
+     *
+     * @throws \ParInfinity\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return \ParInfinity\Model\AIModelList|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse
+     */
+    public function listAIModels(string $contentType = self::contentTypes['listAIModels'][0])
+    {
+        list($response) = $this->listAIModelsWithHttpInfo($contentType);
+        return $response;
+    }
+
+    /**
+     * Operation listAIModelsWithHttpInfo
+     *
+     * List models (OpenAI format)
+     *
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAIModels'] to see the possible values for this operation
+     *
+     * @throws \ParInfinity\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return array of \ParInfinity\Model\AIModelList|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse|\ParInfinity\Model\OpenAIErrorResponse, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function listAIModelsWithHttpInfo(string $contentType = self::contentTypes['listAIModels'][0])
+    {
+        $request = $this->listAIModelsRequest($contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                $eResponse = $this->getExceptionResponse($e);
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $eResponse ? $eResponse->getHeaders() : null,
+                    $eResponse ? (string) $eResponse->getBody() : null
+                );
+            } catch (NetworkExceptionInterface $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\AIModelList',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 405:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 429:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+                case 503:
+                    return $this->handleResponseWithDataType(
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $request,
+                        $response,
+                    );
+            }
+
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\ParInfinity\Model\AIModelList',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\AIModelList',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 401:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 403:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 405:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 429:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 503:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ParInfinity\Model\OpenAIErrorResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation listAIModelsAsync
+     *
+     * List models (OpenAI format)
+     *
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAIModels'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function listAIModelsAsync(string $contentType = self::contentTypes['listAIModels'][0])
+    {
+        return $this->listAIModelsAsyncWithHttpInfo($contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation listAIModelsAsyncWithHttpInfo
+     *
+     * List models (OpenAI format)
+     *
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAIModels'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function listAIModelsAsyncWithHttpInfo(string $contentType = self::contentTypes['listAIModels'][0])
+    {
+        $returnType = '\ParInfinity\Model\AIModelList';
+        $request = $this->listAIModelsRequest($contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if ($returnType === '\SplFileObject') {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $this->getExceptionResponse($exception);
+                    if ($response === null) {
+                        throw new ApiException(
+                            "[{$exception->getCode()}] {$exception->getMessage()}",
+                            (int) $exception->getCode(),
+                            null,
+                            null
+                        );
+                    }
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'listAIModels'
+     *
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['listAIModels'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function listAIModelsRequest(string $contentType = self::contentTypes['listAIModels'][0])
+    {
+
+
+        $resourcePath = '/ai/openai/models/';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
+
+
+
 
 
         $headers = $this->headerSelector->selectHeaders(
