@@ -856,7 +856,7 @@ class SendWhatsappMessageRequest implements ModelInterface, ArrayAccess, \JsonSe
     /**
      * Sets body_variables
      *
-     * @param string|null $body_variables Values of the template text, in order, separated by commas.
+     * @param string|null $body_variables Values of the template text, in order, separated by commas. For a template with named variables: in the order the names first appear in the text.
      *
      * @return self
      */

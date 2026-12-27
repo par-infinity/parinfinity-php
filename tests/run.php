@@ -29,7 +29,7 @@ test('send, then a dead reused connection', function () use ($send) {
     $sent = $send($c); same('ok', $sent->getStatus()); same('acba1293an', $sent->getOriginationMessageId());
     fails(ResultUnknown::class, fn () => $send($c));
     $got = calls('reused-drop'); same(2, count($got));
-    same(['POST', '/api/v1/sms/send/', 'test-key', 'parinfinity-php/0.1.0'], [$got[0]['method'], $got[0]['path'], $got[0]['auth'], $got[0]['agent']]);
+    same(['POST', '/api/v1/sms/send/', 'test-key', 'parinfinity-php/0.1.1'], [$got[0]['method'], $got[0]['path'], $got[0]['auth'], $got[0]['agent']]);
     same(['bind_name' => 'b', 'from' => '12345', 'message' => 'Hi', 'to' => '12025550123'], (function ($b) { ksort($b); return $b; })(json_decode($got[0]['body'], true)));
 });
 $ops = json_decode(file_get_contents(API . '/_ops'));
