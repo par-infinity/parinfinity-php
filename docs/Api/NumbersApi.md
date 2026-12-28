@@ -1247,7 +1247,7 @@ $apiInstance = new ParInfinity\Api\NumbersApi(
     new GuzzleHttp\Client(),
     $config
 );
-$create_number_order_request = new \ParInfinity\Model\CreateNumberOrderRequest(); // \ParInfinity\Model\CreateNumberOrderRequest
+$create_number_order_request = {"package_id":"12345dabuasdni23ndas","category_id":"fc817204-79ee-4af1-b69c-1eccd8ec3935","quantity":1,"channels":1,"kyc_id":"2nbiu298das34","voice_forward_type":"extension","voice_forward_destination":"1234"}; // \ParInfinity\Model\CreateNumberOrderRequest
 
 try {
     $result = $apiInstance->postInboundOrders($create_number_order_request);

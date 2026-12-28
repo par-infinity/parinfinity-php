@@ -44,7 +44,7 @@ $apiInstance = new ParInfinity\Api\AIApi(
     new GuzzleHttp\Client(),
     $config
 );
-$chat_completion_request = new \ParInfinity\Model\ChatCompletionRequest(); // \ParInfinity\Model\ChatCompletionRequest
+$chat_completion_request = {"model":"your-model","messages":[{"role":"user","content":"Hello"}]}; // \ParInfinity\Model\ChatCompletionRequest
 $idempotency_key = order-1042-summary; // string | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
 
 try {
@@ -108,7 +108,7 @@ $apiInstance = new ParInfinity\Api\AIApi(
     new GuzzleHttp\Client(),
     $config
 );
-$open_ai_chat_request = new \ParInfinity\Model\OpenAIChatRequest(); // \ParInfinity\Model\OpenAIChatRequest
+$open_ai_chat_request = {"model":"your-model","messages":[{"role":"user","content":"Hello"}]}; // \ParInfinity\Model\OpenAIChatRequest
 $idempotency_key = order-1042-summary; // string | Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
 
 try {

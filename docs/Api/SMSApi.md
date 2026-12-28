@@ -103,7 +103,7 @@ $apiInstance = new ParInfinity\Api\SMSApi(
     new GuzzleHttp\Client(),
     $config
 );
-$sms_send = new \ParInfinity\Model\SmsSend(); // \ParInfinity\Model\SmsSend
+$sms_send = {"from":"12345","to":"12025550123","message":"This is a test message","bind_name":"bind1"}; // \ParInfinity\Model\SmsSend
 
 try {
     $result = $apiInstance->sendSMS($sms_send);
@@ -165,7 +165,7 @@ $apiInstance = new ParInfinity\Api\SMSApi(
     new GuzzleHttp\Client(),
     $config
 );
-$sms_send_batch = new \ParInfinity\Model\SmsSendBatch(); // \ParInfinity\Model\SmsSendBatch
+$sms_send_batch = {"from":"12345","phone_numbers":["12025550123","12025550124"],"message":"This is a test message","bind_name":"bind1","campaign_name":"Test Campaign"}; // \ParInfinity\Model\SmsSendBatch
 
 try {
     $result = $apiInstance->sendSMSBatch($sms_send_batch);

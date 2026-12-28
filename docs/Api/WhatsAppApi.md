@@ -47,7 +47,7 @@ $apiInstance = new ParInfinity\Api\WhatsAppApi(
     new GuzzleHttp\Client(),
     $config
 );
-$send_whatsapp_message_request = new \ParInfinity\Model\SendWhatsappMessageRequest(); // \ParInfinity\Model\SendWhatsappMessageRequest
+$send_whatsapp_message_request = {"message_type":"text","from":"15551234567","to":"12025550123","message":"Hello"}; // \ParInfinity\Model\SendWhatsappMessageRequest
 
 try {
     $result = $apiInstance->sendWhatsappMessage($send_whatsapp_message_request);

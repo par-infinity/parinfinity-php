@@ -59,7 +59,7 @@ class Client
         $config = (new Configuration())
             ->setHost(rtrim($host, '/'))
             ->setApiKey('Authorization', $this->key)
-            ->setUserAgent('parinfinity-php/0.2.0');
+            ->setUserAgent('parinfinity-php/0.2.1');
         $stack = HandlerStack::create();
         $stack->push(fn (callable $next) => fn (RequestInterface $r, array $o) => $this->handle($next, $r, $o), 'parinfinity');
         $http = new \GuzzleHttp\Client([

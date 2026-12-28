@@ -287,7 +287,7 @@ $apiInstance = new ParInfinity\Api\RCSApi(
     new GuzzleHttp\Client(),
     $config
 );
-$revoke_rcs_message_request = new \ParInfinity\Model\RevokeRcsMessageRequest(); // \ParInfinity\Model\RevokeRcsMessageRequest
+$revoke_rcs_message_request = {"message_id":"0b7f2c3e-6a41-4c2d-9d55-2f1e8a7b9c10"}; // \ParInfinity\Model\RevokeRcsMessageRequest
 
 try {
     $result = $apiInstance->revokeRcsMessage($revoke_rcs_message_request);
@@ -349,7 +349,7 @@ $apiInstance = new ParInfinity\Api\RCSApi(
     new GuzzleHttp\Client(),
     $config
 );
-$send_rcs_message_request = new \ParInfinity\Model\SendRcsMessageRequest(); // \ParInfinity\Model\SendRcsMessageRequest
+$send_rcs_message_request = {"from":"my-agent","to":"12025550123","message_type":"text","traffic_type":"transaction","message":"Your order has been shipped"}; // \ParInfinity\Model\SendRcsMessageRequest
 
 try {
     $result = $apiInstance->sendRcsMessage($send_rcs_message_request);
